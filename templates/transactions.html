@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - Fidelity Bank{% endblock %}
+
+{% block content %}
+<div class="transactions-container">
+    <h2>Transaction History</h2>
+    
+    <div class="account-summary">
+        <div class="summary-item">
+            <label>Account:</label>
+            <span>{{ user.account_number }} ({{ user.get_full_name() }})</span>
+        </div>
+        <div class="summary-item">
+            <label>Current Balance:</label>
+            <span class="balance">₦{{ "%.2f"|format(user.balance) }}</span>
+        </div>
+    </div>
+
+    {% if transactions.items %}
+        <div class="transactions-card">
+            <table class="transactions-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Balance After</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions.items %}
+                        <tr class="transaction-row">
+                            <td class="date">{{ transaction.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>
+                                <span class="badge badge-{{ transaction.transaction_type }}">
+                                    {% if transaction.transaction_type == 'transfer' %}
+                                        💸 Transfer
+                                    {% elif transaction.transaction_type == 'deposit' %}
+                                        ➕ Deposit
+                                    {% else %}
+                                        ➖ Withdrawal
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="description">{{ transaction.description }}</td>
+                            <td class="amount">
+                                <span class="amount-value">₦{{ "%.2f"|format(transaction.amount) }}</span>
+                            </td>
+                            <td class="balance">₦{{ "%.2f"|format(transaction.balance_after) }}</td>
+                            <td>
+                                <span class="status status-{{ transaction.status }}">
+                                    {{ transaction.status.capitalize() }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            {% if transactions.pages > 1 %}
+                <div class="pagination">
+                    {% if transactions.has_prev %}
+                        <a href="{{ url_for('transactions', page=transactions.prev_num) }}" class="btn btn-secondary">
+                            ← Previous
+                        </a>
+                    {% endif %}
+
+                    <span class="page-info">
+                        Page {{ transactions.page }} of {{ transactions.pages }}
+                    </span>
+
+                    {% if transactions.has_next %}
+                        <a href="{{ url_for('transactions', page=transactions.next_num) }}" class="btn btn-secondary">
+                            Next →
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="no-data-card">
+            <p>No transactions yet. Start by <a href="{{ url_for('transfer') }}">sending money</a> to someone.</p>
+        </div>
+    {% endif %}
+
+    <div class="actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        <a href="{{ url_for('transfer') }}" class="btn btn-primary">Send Money</a>
+    </div>
+</div>
+
+<style>
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .page-info {
+        padding: 8px 16px;
+        background: #ecf0f1;
+        border-radius: 4px;
+    }
+
+    .no-data-card {
+        background: #f8f9fa;
+        border: 2px dashed #ddd;
+        padding: 40px;
+        text-align: center;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .no-data-card a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .no-data-card a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
